@@ -1,0 +1,1052 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ProLoads AI Assistant</title>
+    <style>
+        /* ============================================
+           PROLOADS CHAT WIDGET - CSS STYLES
+           Professional Trucking/Logistics Theme
+           ============================================ */
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            /* Theme Colors */
+            --primary-blue: #2563eb;
+            --accent-orange: #f97316;
+            --dark-bg: #1e293b;
+            --light-bg: #f8fafc;
+            --border-color: #e2e8f0;
+            --text-primary: #0f172a;
+            --text-secondary: #64748b;
+            --success-green: #10b981;
+            --error-red: #ef4444;
+
+            /* Sizing */
+            --chat-width: 380px;
+            --chat-height: 600px;
+            --button-size: 60px;
+            --border-radius: 12px;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+        }
+
+        /* Chat Button - Floating */
+        #proloads-chat-button {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: var(--button-size);
+            height: var(--button-size);
+            background: linear-gradient(135deg, var(--primary-blue), var(--accent-orange));
+            border-radius: 50%;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            z-index: 999999;
+        }
+
+        #proloads-chat-button:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+        }
+
+        #proloads-chat-button:active {
+            transform: scale(0.95);
+        }
+
+        #proloads-chat-button.hidden {
+            display: none;
+        }
+
+        /* Notification Badge */
+        .notification-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: var(--error-red);
+            color: white;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: bold;
+            border: 2px solid white;
+        }
+
+        /* Chat Window Container */
+        #proloads-chat-window {
+            position: fixed;
+            bottom: 90px;
+            right: 20px;
+            width: var(--chat-width);
+            height: var(--chat-height);
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            display: none;
+            flex-direction: column;
+            overflow: hidden;
+            z-index: 1000000;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        #proloads-chat-window.visible {
+            display: flex;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px) scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        /* Chat Header */
+        .chat-header {
+            background: linear-gradient(135deg, var(--primary-blue), var(--accent-orange));
+            color: white;
+            padding: 16px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: move;
+        }
+
+        .chat-header-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .chat-header-icon {
+            font-size: 24px;
+        }
+
+        .chat-header-info h3 {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 2px;
+        }
+
+        .chat-header-info p {
+            font-size: 12px;
+            opacity: 0.9;
+        }
+
+        .chat-header-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .header-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            border-radius: 6px;
+            width: 32px;
+            height: 32px;
+            cursor: pointer;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s;
+        }
+
+        .header-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        /* Messages Container */
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            background: var(--light-bg);
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .chat-messages::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .chat-messages::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .chat-messages::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+
+        /* Message Bubbles */
+        .message {
+            display: flex;
+            gap: 10px;
+            animation: messageIn 0.3s ease-out;
+        }
+
+        @keyframes messageIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message.user {
+            flex-direction: row-reverse;
+        }
+
+        .message-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+
+        .message.user .message-avatar {
+            background: var(--primary-blue);
+        }
+
+        .message.assistant .message-avatar {
+            background: var(--accent-orange);
+        }
+
+        .message-content {
+            max-width: 75%;
+        }
+
+        .message-bubble {
+            padding: 12px 16px;
+            border-radius: 12px;
+            word-wrap: break-word;
+            position: relative;
+        }
+
+        .message.user .message-bubble {
+            background: var(--primary-blue);
+            color: white;
+            border-bottom-right-radius: 4px;
+        }
+
+        .message.assistant .message-bubble {
+            background: white;
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+            border-bottom-left-radius: 4px;
+        }
+
+        .message-timestamp {
+            font-size: 11px;
+            color: var(--text-secondary);
+            margin-top: 4px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .message.user .message-timestamp {
+            justify-content: flex-end;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .copy-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 12px;
+            opacity: 0.6;
+            transition: opacity 0.2s;
+            padding: 2px 4px;
+        }
+
+        .copy-btn:hover {
+            opacity: 1;
+        }
+
+        /* Typing Indicator */
+        .typing-indicator {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .typing-indicator .message-bubble {
+            display: flex;
+            gap: 4px;
+            padding: 12px 16px;
+        }
+
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--text-secondary);
+            animation: typing 1.4s infinite;
+        }
+
+        .typing-dot:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .typing-dot:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes typing {
+            0%, 60%, 100% {
+                transform: translateY(0);
+                opacity: 0.6;
+            }
+            30% {
+                transform: translateY(-10px);
+                opacity: 1;
+            }
+        }
+
+        /* Quick Actions */
+        .quick-actions {
+            padding: 12px 20px;
+            background: white;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+        }
+
+        .quick-actions::-webkit-scrollbar {
+            height: 4px;
+        }
+
+        .quick-action-btn {
+            background: var(--light-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 8px 16px;
+            font-size: 13px;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .quick-action-btn:hover {
+            background: var(--primary-blue);
+            color: white;
+            border-color: var(--primary-blue);
+        }
+
+        /* Input Area */
+        .chat-input-area {
+            padding: 16px 20px;
+            background: white;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .chat-input {
+            flex: 1;
+            border: 1px solid var(--border-color);
+            border-radius: 24px;
+            padding: 12px 20px;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.2s;
+            font-family: inherit;
+        }
+
+        .chat-input:focus {
+            border-color: var(--primary-blue);
+        }
+
+        .send-btn {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            border: none;
+            background: var(--primary-blue);
+            color: white;
+            font-size: 18px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s, transform 0.1s;
+        }
+
+        .send-btn:hover:not(:disabled) {
+            background: #1d4ed8;
+        }
+
+        .send-btn:active:not(:disabled) {
+            transform: scale(0.95);
+        }
+
+        .send-btn:disabled {
+            background: var(--text-secondary);
+            cursor: not-allowed;
+            opacity: 0.5;
+        }
+
+        /* Error Message */
+        .error-message {
+            background: #fee2e2;
+            color: var(--error-red);
+            padding: 12px 16px;
+            border-radius: 8px;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 0 20px;
+        }
+
+        .retry-btn {
+            background: var(--error-red);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 4px 12px;
+            font-size: 12px;
+            cursor: pointer;
+            margin-left: auto;
+        }
+
+        /* Welcome Message */
+        .welcome-message {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-secondary);
+        }
+
+        .welcome-message .icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+        }
+
+        .welcome-message h4 {
+            font-size: 18px;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+        }
+
+        .welcome-message p {
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 480px) {
+            :root {
+                --chat-width: 100vw;
+                --chat-height: 100vh;
+            }
+
+            #proloads-chat-window {
+                bottom: 0;
+                right: 0;
+                border-radius: 0;
+            }
+
+            #proloads-chat-button {
+                bottom: 16px;
+                right: 16px;
+            }
+        }
+
+        /* Loading Spinner */
+        .spinner {
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-top: 2px solid white;
+            border-radius: 50%;
+            width: 16px;
+            height: 16px;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Hidden utility */
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+    <!-- Chat Widget HTML -->
+    <button id="proloads-chat-button" aria-label="Open ProLoads AI Assistant">
+        🚛
+    </button>
+
+    <div id="proloads-chat-window">
+        <!-- Header -->
+        <div class="chat-header">
+            <div class="chat-header-left">
+                <span class="chat-header-icon">🚛</span>
+                <div class="chat-header-info">
+                    <h3>ProLoads AI Assistant</h3>
+                    <p>Ask about your loads</p>
+                </div>
+            </div>
+            <div class="chat-header-actions">
+                <button class="header-btn" id="clear-chat-btn" title="Clear Chat">🗑️</button>
+                <button class="header-btn" id="close-chat-btn" title="Close">✕</button>
+            </div>
+        </div>
+
+        <!-- Messages Area -->
+        <div class="chat-messages" id="chat-messages">
+            <!-- Welcome message shown when no messages -->
+            <div class="welcome-message" id="welcome-message">
+                <div class="icon">👋</div>
+                <h4>Welcome to ProLoads AI</h4>
+                <p>I can help you with information about your loads, deliveries, broker contacts, and more. Just ask me anything!</p>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="quick-actions" id="quick-actions">
+            <button class="quick-action-btn" data-message="Show me my next pickup">
+                📍 Next Pickup
+            </button>
+            <button class="quick-action-btn" data-message="Show me my delivery details">
+                🎯 Delivery Info
+            </button>
+            <button class="quick-action-btn" data-message="Who is my broker?">
+                📞 Broker Contact
+            </button>
+            <button class="quick-action-btn" data-message="What's my current status?">
+                ✅ My Status
+            </button>
+        </div>
+
+        <!-- Input Area -->
+        <div class="chat-input-area">
+            <input
+                type="text"
+                class="chat-input"
+                id="chat-input"
+                placeholder="Type your question..."
+                autocomplete="off"
+            />
+            <button class="send-btn" id="send-btn" aria-label="Send message">
+                ➤
+            </button>
+        </div>
+    </div>
+
+    <script>
+        /* ============================================
+           PROLOADS CHAT WIDGET - JAVASCRIPT
+           Production-Ready Implementation
+           ============================================ */
+
+        // ============================================
+        // CONFIGURATION OBJECT
+        // Customize these settings for your deployment
+        // ============================================
+        const PROLOADS_CONFIG = {
+            // n8n Webhook Configuration
+            webhook: {
+                url: 'https://[YOUR-N8N-INSTANCE]/webhook/proloads-ai-assistant',
+                method: 'POST',
+                timeout: 30000, // 30 seconds
+            },
+
+            // Driver Authentication
+            // This should be injected from your parent application
+            driverId: 'DRV-00000', // Default fallback
+
+            // UI Settings
+            ui: {
+                enableSound: false,
+                enableNotifications: true,
+                autoScroll: true,
+                showTimestamps: true,
+                maxRetries: 3,
+            },
+
+            // Debug Settings
+            debug: true, // Set to false in production
+
+            // Storage Keys
+            storageKeys: {
+                messages: 'proloads_chat_messages',
+                sessionId: 'proloads_session_id',
+                settings: 'proloads_chat_settings',
+            }
+        };
+
+        // ============================================
+        // CHAT WIDGET CLASS
+        // ============================================
+        class ProLoadsChatWidget {
+            constructor(config) {
+                this.config = config;
+                this.messages = [];
+                this.isOpen = false;
+                this.isProcessing = false;
+                this.retryCount = 0;
+
+                // DOM Elements
+                this.chatButton = document.getElementById('proloads-chat-button');
+                this.chatWindow = document.getElementById('proloads-chat-window');
+                this.messagesContainer = document.getElementById('chat-messages');
+                this.inputField = document.getElementById('chat-input');
+                this.sendButton = document.getElementById('send-btn');
+                this.clearButton = document.getElementById('clear-chat-btn');
+                this.closeButton = document.getElementById('close-chat-btn');
+                this.welcomeMessage = document.getElementById('welcome-message');
+                this.quickActions = document.getElementById('quick-actions');
+
+                this.init();
+            }
+
+            init() {
+                this.log('Initializing ProLoads Chat Widget...');
+                this.loadMessages();
+                this.attachEventListeners();
+                this.log('Chat Widget initialized successfully');
+            }
+
+            attachEventListeners() {
+                // Toggle chat window
+                this.chatButton.addEventListener('click', () => this.toggleChat());
+                this.closeButton.addEventListener('click', () => this.closeChat());
+
+                // Send message
+                this.sendButton.addEventListener('click', () => this.sendMessage());
+                this.inputField.addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter' && !e.shiftKey) {
+                        e.preventDefault();
+                        this.sendMessage();
+                    }
+                });
+
+                // Clear chat
+                this.clearButton.addEventListener('click', () => this.clearChat());
+
+                // Quick actions
+                this.quickActions.addEventListener('click', (e) => {
+                    if (e.target.classList.contains('quick-action-btn')) {
+                        const message = e.target.getAttribute('data-message');
+                        this.inputField.value = message;
+                        this.sendMessage();
+                    }
+                });
+            }
+
+            toggleChat() {
+                this.isOpen = !this.isOpen;
+
+                if (this.isOpen) {
+                    this.chatWindow.classList.add('visible');
+                    this.chatButton.classList.add('hidden');
+                    this.inputField.focus();
+                } else {
+                    this.closeChat();
+                }
+            }
+
+            closeChat() {
+                this.isOpen = false;
+                this.chatWindow.classList.remove('visible');
+                this.chatButton.classList.remove('hidden');
+            }
+
+            async sendMessage() {
+                const message = this.inputField.value.trim();
+
+                if (!message || this.isProcessing) {
+                    return;
+                }
+
+                // Add user message to UI
+                this.addMessage('user', message);
+                this.inputField.value = '';
+                this.inputField.disabled = true;
+                this.sendButton.disabled = true;
+                this.isProcessing = true;
+
+                // Show typing indicator
+                this.showTypingIndicator();
+
+                try {
+                    // Call n8n webhook
+                    const response = await this.callWebhook(message);
+
+                    // Remove typing indicator
+                    this.hideTypingIndicator();
+
+                    // Add assistant response
+                    this.addMessage('assistant', response);
+
+                    // Reset retry count on success
+                    this.retryCount = 0;
+
+                } catch (error) {
+                    this.hideTypingIndicator();
+                    this.handleError(error, message);
+                } finally {
+                    this.inputField.disabled = false;
+                    this.sendButton.disabled = false;
+                    this.isProcessing = false;
+                    this.inputField.focus();
+                }
+            }
+
+            async callWebhook(message) {
+                this.log('Calling webhook with message:', message);
+
+                const payload = {
+                    action: 'sendMessage',
+                    sessionId: this.config.driverId,
+                    chatInput: message
+                };
+
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), this.config.webhook.timeout);
+
+                try {
+                    const response = await fetch(this.config.webhook.url, {
+                        method: this.config.webhook.method,
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify(payload),
+                        signal: controller.signal
+                    });
+
+                    clearTimeout(timeoutId);
+
+                    if (!response.ok) {
+                        throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                    }
+
+                    const data = await response.text();
+                    this.log('Webhook response:', data);
+
+                    return data || 'I received your message but have no response at the moment.';
+
+                } catch (error) {
+                    clearTimeout(timeoutId);
+
+                    if (error.name === 'AbortError') {
+                        throw new Error('Request timed out. Please try again.');
+                    }
+
+                    throw error;
+                }
+            }
+
+            addMessage(role, content) {
+                const message = {
+                    role,
+                    content,
+                    timestamp: new Date().toISOString()
+                };
+
+                this.messages.push(message);
+                this.saveMessages();
+                this.renderMessage(message);
+
+                // Hide welcome message if it's visible
+                if (this.welcomeMessage) {
+                    this.welcomeMessage.style.display = 'none';
+                }
+
+                if (this.config.ui.autoScroll) {
+                    this.scrollToBottom();
+                }
+            }
+
+            renderMessage(message) {
+                const messageEl = document.createElement('div');
+                messageEl.className = `message ${message.role}`;
+
+                const avatar = document.createElement('div');
+                avatar.className = 'message-avatar';
+                avatar.textContent = message.role === 'user' ? '👤' : '🤖';
+
+                const contentWrapper = document.createElement('div');
+                contentWrapper.className = 'message-content';
+
+                const bubble = document.createElement('div');
+                bubble.className = 'message-bubble';
+                bubble.textContent = message.content;
+
+                const timestamp = document.createElement('div');
+                timestamp.className = 'message-timestamp';
+
+                if (this.config.ui.showTimestamps) {
+                    const time = new Date(message.timestamp);
+                    timestamp.innerHTML = `
+                        ${this.formatTime(time)}
+                        ${message.role === 'assistant' ? `<button class="copy-btn" onclick="proloadsChat.copyToClipboard('${message.content.replace(/'/g, "\\'")}')">📋</button>` : ''}
+                    `;
+                }
+
+                contentWrapper.appendChild(bubble);
+                contentWrapper.appendChild(timestamp);
+                messageEl.appendChild(avatar);
+                messageEl.appendChild(contentWrapper);
+
+                this.messagesContainer.appendChild(messageEl);
+            }
+
+            showTypingIndicator() {
+                const indicator = document.createElement('div');
+                indicator.className = 'message assistant typing-indicator';
+                indicator.id = 'typing-indicator';
+
+                indicator.innerHTML = `
+                    <div class="message-avatar">🤖</div>
+                    <div class="message-content">
+                        <div class="message-bubble">
+                            <div class="typing-dot"></div>
+                            <div class="typing-dot"></div>
+                            <div class="typing-dot"></div>
+                        </div>
+                    </div>
+                `;
+
+                this.messagesContainer.appendChild(indicator);
+                this.scrollToBottom();
+            }
+
+            hideTypingIndicator() {
+                const indicator = document.getElementById('typing-indicator');
+                if (indicator) {
+                    indicator.remove();
+                }
+            }
+
+            handleError(error, originalMessage) {
+                this.log('Error:', error);
+
+                const errorMessage = `Sorry, I encountered an error: ${error.message}`;
+
+                // Show error in UI
+                const errorEl = document.createElement('div');
+                errorEl.className = 'error-message';
+                errorEl.innerHTML = `
+                    <span>⚠️ ${errorMessage}</span>
+                    ${this.retryCount < this.config.ui.maxRetries ? '<button class="retry-btn" id="retry-btn">Retry</button>' : ''}
+                `;
+
+                this.messagesContainer.appendChild(errorEl);
+                this.scrollToBottom();
+
+                // Attach retry handler
+                if (this.retryCount < this.config.ui.maxRetries) {
+                    const retryBtn = document.getElementById('retry-btn');
+                    retryBtn.addEventListener('click', () => {
+                        this.retryCount++;
+                        errorEl.remove();
+                        this.inputField.value = originalMessage;
+                        this.sendMessage();
+                    });
+                }
+            }
+
+            clearChat() {
+                if (confirm('Are you sure you want to clear all messages?')) {
+                    this.messages = [];
+                    this.saveMessages();
+                    this.messagesContainer.innerHTML = '';
+
+                    // Show welcome message again
+                    const welcome = document.createElement('div');
+                    welcome.className = 'welcome-message';
+                    welcome.id = 'welcome-message';
+                    welcome.innerHTML = `
+                        <div class="icon">👋</div>
+                        <h4>Welcome to ProLoads AI</h4>
+                        <p>I can help you with information about your loads, deliveries, broker contacts, and more. Just ask me anything!</p>
+                    `;
+                    this.messagesContainer.appendChild(welcome);
+                    this.welcomeMessage = welcome;
+                }
+            }
+
+            loadMessages() {
+                try {
+                    const stored = localStorage.getItem(this.config.storageKeys.messages);
+                    if (stored) {
+                        this.messages = JSON.parse(stored);
+                        this.messages.forEach(msg => this.renderMessage(msg));
+
+                        if (this.messages.length > 0 && this.welcomeMessage) {
+                            this.welcomeMessage.style.display = 'none';
+                        }
+                    }
+                } catch (error) {
+                    this.log('Error loading messages:', error);
+                }
+            }
+
+            saveMessages() {
+                try {
+                    localStorage.setItem(
+                        this.config.storageKeys.messages,
+                        JSON.stringify(this.messages)
+                    );
+                } catch (error) {
+                    this.log('Error saving messages:', error);
+                }
+            }
+
+            copyToClipboard(text) {
+                navigator.clipboard.writeText(text).then(() => {
+                    this.log('Copied to clipboard');
+                    // Could add a toast notification here
+                }).catch(err => {
+                    this.log('Failed to copy:', err);
+                });
+            }
+
+            scrollToBottom() {
+                setTimeout(() => {
+                    this.messagesContainer.scrollTop = this.messagesContainer.scrollHeight;
+                }, 100);
+            }
+
+            formatTime(date) {
+                return date.toLocaleTimeString('en-US', {
+                    hour: 'numeric',
+                    minute: '2-digit',
+                    hour12: true
+                });
+            }
+
+            log(...args) {
+                if (this.config.debug) {
+                    console.log('[ProLoads Chat]', ...args);
+                }
+            }
+
+            // Public API Methods for parent app integration
+            setDriverId(driverId) {
+                this.config.driverId = driverId;
+                this.log('Driver ID updated to:', driverId);
+            }
+
+            open() {
+                if (!this.isOpen) {
+                    this.toggleChat();
+                }
+            }
+
+            close() {
+                if (this.isOpen) {
+                    this.closeChat();
+                }
+            }
+
+            setWebhookUrl(url) {
+                this.config.webhook.url = url;
+                this.log('Webhook URL updated to:', url);
+            }
+        }
+
+        // ============================================
+        // INITIALIZATION
+        // ============================================
+        let proloadsChat;
+
+        // Wait for DOM to be ready
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initChat);
+        } else {
+            initChat();
+        }
+
+        function initChat() {
+            proloadsChat = new ProLoadsChatWidget(PROLOADS_CONFIG);
+
+            // Expose to window for external access
+            window.proloadsChat = proloadsChat;
+
+            // Log initialization
+            console.log('ProLoads Chat Widget loaded successfully');
+        }
+
+        /* ============================================
+           INTEGRATION EXAMPLES
+           ============================================
+
+        // Example 1: Set driver ID from parent app (React/React Native)
+        window.proloadsChat.setDriverId('DRV-12345');
+
+        // Example 2: Update webhook URL
+        window.proloadsChat.setWebhookUrl('https://your-n8n-instance.com/webhook/proloads-ai-assistant');
+
+        // Example 3: Programmatically open chat
+        window.proloadsChat.open();
+
+        // Example 4: Programmatically close chat
+        window.proloadsChat.close();
+
+        // Example 5: React Component Integration
+        useEffect(() => {
+            if (window.proloadsChat && user?.driverId) {
+                window.proloadsChat.setDriverId(user.driverId);
+                window.proloadsChat.setWebhookUrl(process.env.REACT_APP_N8N_WEBHOOK_URL);
+            }
+        }, [user]);
+
+        // Example 6: React Native WebView Integration
+        <WebView
+            source={{ uri: 'https://your-domain.com/proloads-chat.html' }}
+            onMessage={(event) => {
+                // Handle messages from widget if needed
+            }}
+            injectedJavaScript={`
+                if (window.proloadsChat) {
+                    window.proloadsChat.setDriverId('${driverId}');
+                    window.proloadsChat.setWebhookUrl('${webhookUrl}');
+                }
+            `}
+        />
+
+        ============================================ */
+    </script>
+</body>
+</html>

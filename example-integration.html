@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ProLoads Dashboard - Example Integration</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+            background: #f3f4f6;
+        }
+
+        /* Dashboard Header */
+        .dashboard-header {
+            background: linear-gradient(135deg, #2563eb, #f97316);
+            color: white;
+            padding: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .dashboard-header h1 {
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+
+        .dashboard-header p {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+
+        /* Main Content */
+        .container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .card h2 {
+            font-size: 20px;
+            margin-bottom: 16px;
+            color: #1f2937;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 16px;
+        }
+
+        .info-item {
+            padding: 16px;
+            background: #f9fafb;
+            border-radius: 8px;
+            border-left: 4px solid #2563eb;
+        }
+
+        .info-item label {
+            display: block;
+            font-size: 12px;
+            color: #6b7280;
+            margin-bottom: 4px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .info-item .value {
+            font-size: 16px;
+            font-weight: 600;
+            color: #1f2937;
+        }
+
+        /* Control Panel */
+        .control-panel {
+            background: #fffbeb;
+            border: 2px solid #fbbf24;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .control-panel h3 {
+            color: #92400e;
+            margin-bottom: 16px;
+            font-size: 16px;
+        }
+
+        .control-panel p {
+            color: #78350f;
+            font-size: 14px;
+            line-height: 1.6;
+            margin-bottom: 16px;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        button.secondary {
+            background: #10b981;
+        }
+
+        button.secondary:hover {
+            background: #059669;
+        }
+
+        button.danger {
+            background: #ef4444;
+        }
+
+        button.danger:hover {
+            background: #dc2626;
+        }
+
+        /* Settings Form */
+        .settings-form {
+            display: grid;
+            gap: 16px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #374151;
+        }
+
+        .form-group input {
+            padding: 10px 14px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            font-size: 14px;
+            font-family: monospace;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #2563eb;
+        }
+
+        /* Status Badge */
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .status-badge.success {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .status-badge.warning {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        /* Code Block */
+        .code-block {
+            background: #1f2937;
+            color: #10b981;
+            padding: 16px;
+            border-radius: 6px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            overflow-x: auto;
+            margin-top: 12px;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .button-group {
+                flex-direction: column;
+            }
+
+            button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Dashboard Header -->
+    <div class="dashboard-header">
+        <h1>🚛 ProLoads Driver Dashboard</h1>
+        <p>Welcome back, John Doe (DRV-12345)</p>
+    </div>
+
+    <!-- Main Content -->
+    <div class="container">
+        <!-- Demo Control Panel -->
+        <div class="control-panel">
+            <h3>📢 Chat Widget Integration Demo</h3>
+            <p>
+                This page demonstrates how the ProLoads Chat Widget integrates with your application.
+                The chat button appears in the bottom-right corner. Use the controls below to interact with the widget programmatically.
+            </p>
+            <div class="button-group">
+                <button onclick="openChat()">Open Chat</button>
+                <button onclick="closeChat()">Close Chat</button>
+                <button onclick="updateDriverId()" class="secondary">Update Driver ID</button>
+                <button onclick="updateWebhookUrl()" class="secondary">Update Webhook URL</button>
+                <button onclick="testWebhook()" class="secondary">Test Webhook</button>
+            </div>
+        </div>
+
+        <!-- Current Load Information -->
+        <div class="card">
+            <h2>📦 Current Load Information</h2>
+            <div class="info-grid">
+                <div class="info-item">
+                    <label>Load ID</label>
+                    <div class="value">LD-789456</div>
+                </div>
+                <div class="info-item">
+                    <label>Status</label>
+                    <div class="value">
+                        <span class="status-badge success">In Transit</span>
+                    </div>
+                </div>
+                <div class="info-item">
+                    <label>Origin</label>
+                    <div class="value">Dallas, TX</div>
+                </div>
+                <div class="info-item">
+                    <label>Destination</label>
+                    <div class="value">Phoenix, AZ</div>
+                </div>
+                <div class="info-item">
+                    <label>Pickup Time</label>
+                    <div class="value">Jan 15, 08:00 AM</div>
+                </div>
+                <div class="info-item">
+                    <label>Delivery Time</label>
+                    <div class="value">Jan 16, 02:00 PM</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Widget Configuration -->
+        <div class="card">
+            <h2>⚙️ Widget Configuration</h2>
+            <form class="settings-form" id="config-form">
+                <div class="form-group">
+                    <label>Driver ID</label>
+                    <input type="text" id="driver-id" value="DRV-12345" placeholder="DRV-XXXXX">
+                </div>
+                <div class="form-group">
+                    <label>n8n Webhook URL</label>
+                    <input type="text" id="webhook-url" value="https://your-n8n-instance.com/webhook/proloads-ai-assistant" placeholder="https://...">
+                </div>
+                <div class="button-group">
+                    <button type="button" onclick="applyConfig()">Apply Configuration</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Integration Code Example -->
+        <div class="card">
+            <h2>💻 Integration Code Example</h2>
+            <p style="margin-bottom: 12px; color: #6b7280; font-size: 14px;">
+                Here's how the chat widget is integrated in this page:
+            </p>
+            <div class="code-block">
+// Initialize the chat widget<br>
+window.addEventListener('load', () => {<br>
+&nbsp;&nbsp;if (window.proloadsChat) {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;// Set driver ID from your auth system<br>
+&nbsp;&nbsp;&nbsp;&nbsp;const driverId = 'DRV-12345';<br>
+&nbsp;&nbsp;&nbsp;&nbsp;proloadsChat.setDriverId(driverId);<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;// Set webhook URL<br>
+&nbsp;&nbsp;&nbsp;&nbsp;const webhookUrl = 'https://your-n8n.com/webhook/proloads-ai-assistant';<br>
+&nbsp;&nbsp;&nbsp;&nbsp;proloadsChat.setWebhookUrl(webhookUrl);<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;console.log('Chat widget configured successfully!');<br>
+&nbsp;&nbsp;}<br>
+});
+            </div>
+        </div>
+
+        <!-- Quick Tips -->
+        <div class="card">
+            <h2>💡 Quick Tips</h2>
+            <ul style="line-height: 2; color: #4b5563;">
+                <li>Click the chat button (🚛) in the bottom-right to open the assistant</li>
+                <li>Try asking: "Show me my next pickup" or "Who is my broker?"</li>
+                <li>Use quick action buttons for common queries</li>
+                <li>Messages are saved locally and persist across page reloads</li>
+                <li>Open browser console (F12) to see debug logs</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Include the ProLoads Chat Widget -->
+    <script>
+        // ============================================
+        // LOAD CHAT WIDGET
+        // ============================================
+        // In production, you would either:
+        // 1. Include the script from a CDN
+        // 2. Bundle it with your app
+        // 3. Load it as an iframe
+        // 4. Embed it directly in your HTML
+
+        // For this demo, we'll simulate loading it by creating an iframe
+        window.addEventListener('DOMContentLoaded', () => {
+            const iframe = document.createElement('iframe');
+            iframe.src = 'proloads-chat-widget.html';
+            iframe.style.cssText = `
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                border: none;
+                pointer-events: none;
+                z-index: 999999;
+            `;
+
+            // Allow pointer events on chat elements
+            iframe.style.pointerEvents = 'none';
+
+            document.body.appendChild(iframe);
+
+            // Wait for iframe to load
+            iframe.onload = () => {
+                console.log('✅ Chat widget loaded successfully!');
+
+                // Get widget reference from iframe
+                window.proloadsChat = iframe.contentWindow.proloadsChat;
+
+                // Wait for widget to initialize
+                setTimeout(() => {
+                    if (window.proloadsChat) {
+                        // Apply initial configuration
+                        applyConfig();
+                        console.log('✅ Chat widget configured!');
+                    } else {
+                        console.error('❌ Chat widget not found in iframe');
+                    }
+                }, 500);
+            };
+
+            // Enable pointer events for iframe content
+            iframe.addEventListener('load', () => {
+                const style = iframe.contentDocument.createElement('style');
+                style.textContent = `
+                    #proloads-chat-button,
+                    #proloads-chat-window {
+                        pointer-events: auto !important;
+                    }
+                `;
+                iframe.contentDocument.head.appendChild(style);
+            });
+        });
+
+        // ============================================
+        // DEMO FUNCTIONS
+        // ============================================
+
+        function openChat() {
+            if (window.proloadsChat) {
+                window.proloadsChat.open();
+                console.log('📱 Chat opened');
+            } else {
+                alert('Chat widget not loaded yet. Please wait...');
+            }
+        }
+
+        function closeChat() {
+            if (window.proloadsChat) {
+                window.proloadsChat.close();
+                console.log('📱 Chat closed');
+            }
+        }
+
+        function updateDriverId() {
+            const newId = prompt('Enter new Driver ID:', 'DRV-99999');
+            if (newId && window.proloadsChat) {
+                document.getElementById('driver-id').value = newId;
+                window.proloadsChat.setDriverId(newId);
+                alert(`Driver ID updated to: ${newId}`);
+                console.log(`🔄 Driver ID updated: ${newId}`);
+            }
+        }
+
+        function updateWebhookUrl() {
+            const newUrl = prompt('Enter new Webhook URL:', document.getElementById('webhook-url').value);
+            if (newUrl && window.proloadsChat) {
+                document.getElementById('webhook-url').value = newUrl;
+                window.proloadsChat.setWebhookUrl(newUrl);
+                alert('Webhook URL updated!');
+                console.log(`🔄 Webhook URL updated: ${newUrl}`);
+            }
+        }
+
+        function applyConfig() {
+            const driverId = document.getElementById('driver-id').value;
+            const webhookUrl = document.getElementById('webhook-url').value;
+
+            if (window.proloadsChat) {
+                window.proloadsChat.setDriverId(driverId);
+                window.proloadsChat.setWebhookUrl(webhookUrl);
+                console.log('✅ Configuration applied:', { driverId, webhookUrl });
+                alert('Configuration applied successfully!');
+            } else {
+                alert('Chat widget not loaded yet. Please wait...');
+            }
+        }
+
+        async function testWebhook() {
+            const webhookUrl = document.getElementById('webhook-url').value;
+            const driverId = document.getElementById('driver-id').value;
+
+            console.log('🧪 Testing webhook...');
+
+            try {
+                const response = await fetch(webhookUrl, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        action: 'sendMessage',
+                        sessionId: driverId,
+                        chatInput: 'Test message'
+                    })
+                });
+
+                if (response.ok) {
+                    const data = await response.text();
+                    alert(`✅ Webhook test successful!\n\nResponse: ${data.substring(0, 100)}...`);
+                    console.log('✅ Webhook response:', data);
+                } else {
+                    alert(`❌ Webhook test failed!\n\nStatus: ${response.status}\n${response.statusText}`);
+                    console.error('❌ Webhook error:', response.status, response.statusText);
+                }
+            } catch (error) {
+                alert(`❌ Webhook test failed!\n\nError: ${error.message}`);
+                console.error('❌ Webhook error:', error);
+            }
+        }
+
+        // Log when page is ready
+        console.log('🚛 ProLoads Dashboard loaded');
+        console.log('📖 Open browser console to see integration logs');
+    </script>
+</body>
+</html>

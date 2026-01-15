@@ -1,0 +1,242 @@
+{
+  "name": "ProLoads AI Assistant",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "proloads-ai-assistant",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "webhook-trigger",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [240, 300],
+      "webhookId": "proloads-ai-assistant"
+    },
+    {
+      "parameters": {
+        "keepOnlySet": true,
+        "values": {
+          "string": [
+            {
+              "name": "sessionId",
+              "value": "={{ $json.body.sessionId }}"
+            },
+            {
+              "name": "chatInput",
+              "value": "={{ $json.body.chatInput }}"
+            },
+            {
+              "name": "action",
+              "value": "={{ $json.body.action }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "extract-params",
+      "name": "Extract Parameters",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 1,
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "operation": "select",
+        "table": "driver_loads",
+        "returnAll": false,
+        "limit": 10,
+        "additionalFields": {
+          "filters": "driver_id=eq.{{ $json.sessionId }}"
+        }
+      },
+      "id": "query-supabase",
+      "name": "Query Driver Loads",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [680, 300],
+      "credentials": {
+        "supabaseApi": {
+          "id": "1",
+          "name": "Supabase API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Format driver loads data for AI context\nconst loads = $input.all();\nconst chatInput = $('Extract Parameters').first().json.chatInput;\nconst sessionId = $('Extract Parameters').first().json.sessionId;\n\nif (!loads || loads.length === 0) {\n  return [\n    {\n      json: {\n        sessionId: sessionId,\n        chatInput: chatInput,\n        loadsContext: 'No active loads found for this driver.',\n        loadCount: 0\n      }\n    }\n  ];\n}\n\n// Format loads into readable context\nlet loadsContext = `Driver ${sessionId} has ${loads.length} load(s):\\n\\n`;\n\nloads.forEach((load, index) => {\n  const data = load.json;\n  loadsContext += `Load #${index + 1}:\\n`;\n  loadsContext += `  - Load ID: ${data.load_id || 'N/A'}\\n`;\n  loadsContext += `  - Status: ${data.status || 'N/A'}\\n`;\n  loadsContext += `  - Origin: ${data.origin_city}, ${data.origin_state} (${data.origin_zip})\\n`;\n  loadsContext += `  - Destination: ${data.dest_city}, ${data.dest_state} (${data.dest_zip})\\n`;\n  loadsContext += `  - Pickup: ${data.pickup_date} ${data.pickup_time}\\n`;\n  loadsContext += `  - Delivery: ${data.delivery_date} ${data.delivery_time}\\n`;\n  loadsContext += `  - Broker: ${data.broker_name || 'N/A'}\\n`;\n  loadsContext += `  - Broker Phone: ${data.broker_phone || 'N/A'}\\n`;\n  loadsContext += `  - Broker Email: ${data.broker_email || 'N/A'}\\n`;\n  loadsContext += `  - Rate: $${data.rate || '0.00'}\\n`;\n  loadsContext += `  - Weight: ${data.weight || 'N/A'} lbs\\n`;\n  loadsContext += `  - Notes: ${data.notes || 'None'}\\n\\n`;\n});\n\nreturn [\n  {\n    json: {\n      sessionId: sessionId,\n      chatInput: chatInput,\n      loadsContext: loadsContext,\n      loadCount: loads.length\n    }\n  }\n];"
+      },
+      "id": "format-context",
+      "name": "Format Context",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 1,
+      "position": [900, 300]
+    },
+    {
+      "parameters": {
+        "model": "gpt-4",
+        "messages": {
+          "messageValues": [
+            {
+              "role": "system",
+              "message": "You are an AI assistant for ProLoads, a trucking dispatch application. You help truck drivers with information about their loads, pickups, deliveries, broker contacts, and status updates.\n\nBe concise, helpful, and professional. Use clear, simple language. When providing dates/times, use 12-hour format. Always include relevant details like addresses, phone numbers, and load IDs when applicable.\n\nIf the driver asks about information not available in their load data, politely explain what information you do have access to."
+            },
+            {
+              "role": "user",
+              "message": "Driver Question: {{ $json.chatInput }}\n\n=== Available Load Data ===\n{{ $json.loadsContext }}\n\nPlease provide a helpful, concise answer to the driver's question based on the load data above."
+            }
+          ]
+        },
+        "options": {
+          "temperature": 0.7,
+          "maxTokens": 500
+        }
+      },
+      "id": "openai-chat",
+      "name": "OpenAI Chat",
+      "type": "n8n-nodes-base.openAi",
+      "typeVersion": 1,
+      "position": [1120, 300],
+      "credentials": {
+        "openAiApi": {
+          "id": "2",
+          "name": "OpenAI API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.message.content }}"
+      },
+      "id": "respond-webhook",
+      "name": "Respond to Webhook",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [1340, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{ $json.action }}",
+              "operation": "equals",
+              "value2": "sendMessage"
+            }
+          ]
+        }
+      },
+      "id": "validate-action",
+      "name": "Validate Action",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "Invalid action. Only 'sendMessage' is supported."
+      },
+      "id": "error-response",
+      "name": "Error Response",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [680, 480]
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Extract Parameters",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Parameters": {
+      "main": [
+        [
+          {
+            "node": "Validate Action",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate Action": {
+      "main": [
+        [
+          {
+            "node": "Query Driver Loads",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Error Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Query Driver Loads": {
+      "main": [
+        [
+          {
+            "node": "Format Context",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Context": {
+      "main": [
+        [
+          {
+            "node": "OpenAI Chat",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "tags": [
+    {
+      "name": "ProLoads",
+      "createdAt": "2026-01-15T00:00:00.000Z",
+      "updatedAt": "2026-01-15T00:00:00.000Z",
+      "id": "1"
+    },
+    {
+      "name": "AI",
+      "createdAt": "2026-01-15T00:00:00.000Z",
+      "updatedAt": "2026-01-15T00:00:00.000Z",
+      "id": "2"
+    }
+  ]
+}
